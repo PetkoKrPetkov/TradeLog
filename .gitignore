@@ -28,8 +28,13 @@ Thumbs.db
 .idea/
 *.swp
 
-# Database (Prisma dev db)
-server-2/prisma/*.db
+# Databases (SQLite, at any depth)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 
 # Uploads (runtime)
 server-2/uploads/
