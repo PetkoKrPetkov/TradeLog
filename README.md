@@ -9,6 +9,7 @@ TradeLog is a web application built with React that helps users track their trad
 - **User Registration and Login**: Users can register and log into the system.
 - **View Trade Logs**: View a list of all trade logs.
 - **View Comments on Trades**: Non-logged-in users can only view comments.
+- **View Screenshots**: Trades and their screenshots are public. Anyone who can reach the API can read them without logging in.
 
 ### Private Features (Authenticated Users Only)
 
@@ -48,25 +49,39 @@ The application will be available at `http://localhost:2112`.
 
 ### Server (server-2: Express + Prisma)
 
-1. Navigate to the server-2 directory:
+1. From the repository root, go to the server directory:
     ```sh
-    cd TradeLog/server-2
+    cd server-2
     ```
 2. Install dependencies:
     ```sh
     npm install
     ```
-3. Configure environment (a dev `.env` is provided):
-    - `DATABASE_URL` (SQLite): `file:./prisma/dev.db`
-    - `JWT_SECRET`: `devsecret`
-    - `CLIENT_ORIGIN`: `http://localhost:5173,http://localhost:3000`
-4. Start the API:
+3. Create your own `.env` from the example (no `.env` is included in the repository):
+    ```sh
+    cp .env.example .env
+    ```
+    - `DATABASE_URL` (SQLite): `file:./dev.db`. Prisma resolves it relative to `prisma/`, so the file is `server-2/prisma/dev.db`. Database files are ignored by git.
+    - `JWT_SECRET`: required, the API does not start without it. Generate a value with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+    - `CLIENT_ORIGIN`: `http://localhost:2112`, the address of the client.
+4. Generate the Prisma client and create the database tables:
+    ```sh
+    npm run prisma:generate
+    npx prisma migrate deploy
+    ```
+5. Optional: add demo data. This creates two invented users, `alice@example.com` and `bob@example.com`, both with the password `demo-password`. Use it only on a local database:
+    ```sh
+    npm run seed
+    ```
+6. Start the API:
     ```sh
     npm run dev
     # or
     npm start
     ```
 API runs on `http://localhost:3030`.
+
+Run the API tests with `npm test`. They use a temporary database and upload folder, not your own data.
 
 Legacy server (server-1.0.0) is kept for reference but is not used by the React app anymore.
 
@@ -75,7 +90,7 @@ Legacy server (server-1.0.0) is kept for reference but is not used by the React 
 The client can target any API base by setting `VITE_API_URL`:
 
 ```sh
-cd TradeLog/client
+cd client
 echo VITE_API_URL=http://localhost:3030 > .env
 ```
 
@@ -86,5 +101,8 @@ If not set, it defaults to `http://localhost:3030` via `src/config.js`.
 - **React** - JavaScript library for building user interfaces
 - **React Router** - For handling routing within the application
 - **Fetch API** - For making HTTP requests
+- **Zod** - For validating the trade forms
 - **CSS Modules** - For styling components
 - **localStorage** - For storing tokens and other client-side information
+- **Express** - For the REST API
+- **Prisma** and **SQLite** - For storing the data
