@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'devsecret';
+import { JWT_SECRET } from '../config.js';
 
 export function auth(req, _res, next) {
   const token = req.headers['x-authorization'];
