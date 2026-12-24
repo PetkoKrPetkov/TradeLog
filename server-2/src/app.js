@@ -11,6 +11,12 @@ import { auth } from './middleware/auth.js';
 
 const app = express();
 
+// Browsers must not guess a different content type
+app.use((_req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 // CORS: allow all in dev if ALLOW_ALL_ORIGINS=true, else use CLIENT_ORIGIN list or allow all if empty
 const origins = (process.env.CLIENT_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 const allowAll = String(process.env.ALLOW_ALL_ORIGINS || '').toLowerCase() === 'true';
@@ -34,7 +40,10 @@ app.use('/data/trades', tradesRouter);
 app.use('/data/comments', commentsRouter);
 app.use('/market', marketRouter);
 // serve uploads as static files
-app.use('/uploads', express.static(path.resolve('uploads')));
+// the CSP stops scripts in any HTML file uploaded before the type check existed
+app.use('/uploads', express.static(path.resolve('uploads'), {
+  setHeaders: (res) => res.set('Content-Security-Policy', "default-src 'none'; sandbox"),
+}));
 // attachments endpoints under /data
 app.use('/data', attachmentsRouter);
 

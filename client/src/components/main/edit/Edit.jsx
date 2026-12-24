@@ -48,7 +48,9 @@ const Edit = () => {
     }
 
     const formInitial = useMemo(() => ({
-        ...trade,
+        strategy: '',
+        // empty optional fields come as null, which inputs do not accept
+        ...Object.fromEntries(Object.entries(trade).map(([k, v]) => [k, v ?? ''])),
         tags: Array.isArray(trade.tags) ? trade.tags.join(', ') : (trade.tags ?? ''),
     }), [trade]);
 

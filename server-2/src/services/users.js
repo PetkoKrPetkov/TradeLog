@@ -1,8 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../prismaClient.js';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'devsecret';
+import { JWT_SECRET } from '../config.js';
 
 function createToken(user) {
   return jwt.sign(
