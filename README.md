@@ -1,108 +1,123 @@
 # TradeLog
 
-TradeLog is a web application built with React that helps users track their trade logs. The application provides functionalities to add, edit, delete trade logs, and view all trades and the most recent trades. Authenticated users can also view and add comments to trades, view their profiles.
+A web app for keeping a public log of trades. It is a study project from a course at SoftUni (July and August 2024).
+The first version used the practice server of the course. In September 2025 it got its own API (Express, Prisma, SQLite),
+and in December 2026 security and dependency fixes.
 
-## Features
+It runs on your own computer. The repository has no deployment set-up. It is not financial advice, and all accounts and
+trades in the code are invented demo data.
 
-### Public Features
+## Quick start
 
-- **User Registration and Login**: Users can register and log into the system.
-- **View Trade Logs**: View a list of all trade logs.
-- **View Comments on Trades**: Non-logged-in users can only view comments.
-- **View Screenshots**: Trades and their screenshots are public. Anyone who can reach the API can read them without logging in.
+You need Node.js 20 or newer. The app was last checked on 25.12.2026 with Node 20.11 on Windows.
 
-### Private Features (Authenticated Users Only)
+```sh
+git clone https://github.com/PetkoKrPetkov/TradeLog.git
+cd TradeLog
+```
 
-- **Add Trade Log**: Allows authenticated users to add a new trade log with details such as date, ticker, volume, and price.
-- **Edit Trade Log**: Authenticated users can edit their existing trade logs.
-- **Delete Trade Log**: Allows authenticated users to delete unwanted trade logs.
-- **Add Comments on Trades**: Logged-in users can add comments to trades.
-- **User Profile**: Displays Username, email and all trades made by the user.
+### 1. API (`server-2`, port 3030)
 
-### Auth Guards
+```sh
+cd server-2
+npm install
+cp .env.example .env
+```
 
-- Guards to manage authenticated and unauthenticated user access.
+Open `.env` and set `JWT_SECRET`. The API does not start without it. This prints a random value:
 
-## Installation
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-Follow these steps to run the project locally:
+Create the database, add the demo data if you want it, and start:
 
-### Client
+```sh
+npm run prisma:generate
+npx prisma migrate deploy
+npm run seed
+npm start
+```
 
-1. Clone the repository:
-    ```sh
-    git clone https://github.com/PetkoKrPetkov/TradeLog.git
-    ```
-2. Navigate to the client directory:
-    ```sh
-    cd TradeLog/client
-    ```
-3. Install dependencies:
-    ```sh
-    npm install
-    ```
-4. Start the client application:
-    ```sh
-    npm run dev
-    ```
-The application will be available at `http://localhost:2112`.
+`npm run seed` is optional. It creates two invented users, `alice@example.com` and `bob@example.com`, both with the
+password `demo-password`, and some sample trades. Use it only on a local database.
 
-### Server (server-2: Express + Prisma)
+`npm run dev` starts the API with automatic restart. <http://localhost:3030/health> answers `{"ok":true}` when it runs.
 
-1. From the repository root, go to the server directory:
-    ```sh
-    cd server-2
-    ```
-2. Install dependencies:
-    ```sh
-    npm install
-    ```
-3. Create your own `.env` from the example (no `.env` is included in the repository):
-    ```sh
-    cp .env.example .env
-    ```
-    - `DATABASE_URL` (SQLite): `file:./dev.db`. Prisma resolves it relative to `prisma/`, so the file is `server-2/prisma/dev.db`. Database files are ignored by git.
-    - `JWT_SECRET`: required, the API does not start without it. Generate a value with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-    - `CLIENT_ORIGIN`: `http://localhost:2112`, the address of the client.
-4. Generate the Prisma client and create the database tables:
-    ```sh
-    npm run prisma:generate
-    npx prisma migrate deploy
-    ```
-5. Optional: add demo data. This creates two invented users, `alice@example.com` and `bob@example.com`, both with the password `demo-password`. Use it only on a local database:
-    ```sh
-    npm run seed
-    ```
-6. Start the API:
-    ```sh
-    npm run dev
-    # or
-    npm start
-    ```
-API runs on `http://localhost:3030`.
+### 2. Client (`client`, port 2112)
 
-Run the API tests with `npm test`. They use a temporary database and upload folder, not your own data.
-
-Legacy server (server-1.0.0) is kept for reference but is not used by the React app anymore.
-
-### Client API URL
-
-The client can target any API base by setting `VITE_API_URL`:
+In a second terminal, from the root of the repository:
 
 ```sh
 cd client
-echo VITE_API_URL=http://localhost:3030 > .env
+npm install
+npm run dev
 ```
 
-If not set, it defaults to `http://localhost:3030` via `src/config.js`.
+Open <http://localhost:2112>.
 
-## Technologies Used
+## Settings
 
-- **React** - JavaScript library for building user interfaces
-- **React Router** - For handling routing within the application
-- **Fetch API** - For making HTTP requests
-- **Zod** - For validating the trade forms
-- **CSS Modules** - For styling components
-- **localStorage** - For storing tokens and other client-side information
-- **Express** - For the REST API
-- **Prisma** and **SQLite** - For storing the data
+`server-2/.env` (see [server-2/.env.example](server-2/.env.example)):
+
+| Name | Needed | Meaning |
+|---|---|---|
+| `DATABASE_URL` | yes | SQLite file, relative to `prisma/`. The example value gives `server-2/prisma/dev.db`. |
+| `JWT_SECRET` | yes | Signs the login tokens. |
+| `CLIENT_ORIGIN` | no | Allowed client addresses, separated by commas. Empty allows every address. |
+| `ALLOW_ALL_ORIGINS` | no | `true` allows every address and ignores `CLIENT_ORIGIN`. |
+| `PORT` | no | Default 3030. |
+| `PUBLIC_BASE_URL` | no | Base address for the links to screenshots. |
+
+`client/.env`: `VITE_API_URL` is the address of the API. The default is `http://localhost:3030`.
+
+`.env` files, databases and uploaded files are ignored by git.
+
+## What it does
+
+Without login:
+
+- `/` shows market widgets from TradingView. They load scripts from tradingview.com, so they need the internet.
+- `/trades` lists all trades, newest first, with a filter by direction and tag.
+- `/trades/:tradeId/details` shows a trade with its comments and screenshots.
+- `/register` and `/login`.
+
+With login:
+
+- `/create-trade` adds a trade. The owner can edit and delete it.
+- The owner can add and delete screenshots: PNG, JPEG, GIF or WebP, up to 5 MB each.
+- Every user can comment on trades.
+- `/profile` shows your own trades with counts, filters and sorting.
+
+There is a light and a dark theme.
+
+## Tests and checks
+
+| Where | Command | Result on 25.12.2026 |
+|---|---|---|
+| `server-2` | `npm test` | passes; uses a temporary database and upload folder, not your data |
+| `client` | `npm run build` | passes |
+| `client` | `npm run lint` | fails, mostly unused `React` imports and missing prop types |
+
+The client has no tests.
+
+## Known gaps
+
+- Everything is public: anyone who can reach the API can read all trades, comments and screenshots.
+- Logout only removes the token from the browser. The token itself stays valid until it expires after two days.
+- The token is kept in `localStorage`.
+- The server has no rule for the length of a password and no limit on login attempts.
+- The API has `/market/quotes` and `/market/chart`, which call unofficial Yahoo Finance addresses. The client does not
+  use them.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `client` | React 18, React Router, Vite, Zod for form validation, CSS Modules |
+| `server-2` | the API: Express, Prisma, SQLite, tests |
+| `server-1.0.0` | the practice server of the course, kept for reference. The client does not use it. The users inside it are sample data of the course. |
+
+## Licence
+
+The repository has no licence file.
