@@ -78,7 +78,8 @@ Open <http://localhost:2112>.
 Without login:
 
 - `/` shows market widgets from TradingView. They load scripts from tradingview.com, so they need the internet.
-- `/trades` lists all trades, newest first, with a filter by direction and tag.
+- `/trades` lists all trades, newest first, six at a time. The filter by direction and tag works only on the trades that
+  are already loaded.
 - `/trades/:tradeId/details` shows a trade with its comments and screenshots.
 - `/register` and `/login`.
 
@@ -97,7 +98,7 @@ There is a light and a dark theme.
 |---|---|---|
 | `server-2` | `npm test` | passes; uses a temporary database and upload folder, not your data |
 | `client` | `npm run build` | passes |
-| `client` | `npm run lint` | fails, mostly unused `React` imports and missing prop types |
+| `client` | `npm run lint` | fails, mostly missing prop types and unused variables or imports |
 
 The client has no tests.
 
